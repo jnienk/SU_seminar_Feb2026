@@ -1,0 +1,341 @@
+---
+title: "GPAbin: an R package for unified visualisations of imputed data sets"
+subtitle: "Johané Nienkemper-Swanepoel"
+author: "<br>Centre for Multi-Dimensional Data Visualisation (MuViSU).<br>  Department of Statistics and Actuarial Science, Stellenbosch University.<br>National Institute for Theoretical and Computational Sciences<br><br><br>**SU seminar series: 13 February 2026**"
+format: 
+  revealjs:
+    #incremental: true
+    logo: images/SU_horizontal_RGB.png
+    #footer: "[UCT Seminar slides](https://github.com/jnienk/SU_seminar_Feb2026)"
+    slide-number: c/t
+    #multiplex: true
+    code-copy: true
+    code-link: true
+    theme: [formatting/SU.scss]
+    show-slide-number: all
+    code-overflow: scroll
+    highlight-style: a11y
+    controls: true
+    height: 1080
+    width: 1920
+    css: [formatting/custom.css]
+    embed-resources: true
+    self-contained: true
+resources: 
+  - animations/**
+title-slide-attributes: 
+  data-background-color: rgb(183,153,98)
+  data-background-opacity: "0.7"
+  data-background-size: 15%
+  data-background-position: 95% 90%
+execute:
+  echo: true
+  eval: true
+include-in-header:
+  - text: |
+      <style>
+        body:has(.present.hide-logo) {
+          --logo-display: none;
+        }
+        .slide-logo {
+          display: var(--logo-display, block) !important;
+        }
+      </style>
+---
+
+```{r setup}
+#| include: false
+
+library(knitr)
+options(htmltools.dir.version = FALSE, tibble.width = 45)
+opts_chunk$set(
+  echo = TRUE, 
+  warning = FALSE, 
+  message = FALSE, 
+  error=FALSE, 
+  comment = "#",
+  fig.align = 'center', 
+  fig.retina = 5,
+  out.width = "80%",
+  fig.show = 'hold',
+  cache = FALSE
+)
+
+# libraries
+library(biplotEZ) ; library(gganimate) 
+
+```
+
+## Home life {.hide-logo}
+
+::: {layout="[45,-5,45]"}
+![](img_personal/family.jpg)
+
+![](img_personal/Marmite.jpg)
+:::
+
+## Looking back
+
+![](images/2020.png){fig-align="center"}
+
+## Looking back: making promises
+
+![](images/2020_conclude_annot.png){fig-align="center"}
+
+## <img src="images/GPAbin_logo.png" height="120px" style="vertical-align:middle;"/>
+
+::: info-box
+`GPAbin` - pronounced **G** - **P** - **A** - **bin**
+:::
+
+An `R` package to unify multiple biplot visualisations into a single display.
+
+Nienkemper-Swanepoel J (2025). *GPAbin: Unifying Multiple Biplot Visualisations into a Single Display*. R package version 1.1.1, <https://CRAN.R-project.org/package=GPAbin>.
+
+![](images/CS.jpg){fig-align="center" width="50%"} ![](images/DD.png){fig-align="center" width="50%"}
+
+::: footer
+[**Link to 2023 article**](https://www.tandfonline.com/doi/full/10.1080/03610918.2021.1914089); [**Link to 2025 article**](https://rdcu.be/eyfR2)
+:::
+
+## Pipeline of functions
+
+-   `missmi`: This function produces a list of elements to be used when producing a GPAbin biplot.
+
+-   `impute`: Choose between four available multiple imputation strategies in `R`.
+
+-   `DRT`: Multiple correspondence analysis (MCA) is performed on the multiple imputed datasets.
+
+-   `GPAbin`: Combines multiple configurations from dimension reduction solutions applied to multiple imputed data sets.
+
+-   `biplFig`: Creates a biplot. Current version (`1.1.1`): MCA biplot.
+
+-   `evalMeas`: Calculates measures of comparison based on distances between two configurations in two dimensions.
+
+## Methodology step-by-step {.hide-logo}
+
+::::::::::::::::::: panel-tabset
+### Data
+
+`data(missdat)`
+
+```{r, echo = FALSE}
+library(GPAbin)
+data(missdat)
+library(DT)
+datatable(missdat, rownames = FALSE, 
+          options = list(pageLength = 5))
+```
+
+### Imputation
+
+```{r}
+missbp <- missmi(missdat) |> impute(imp.method="DPMPM", m=5)
+```
+
+-   `imp.method`: choose between `c("MIMCA", "jomo", "DPMPM", "mice")`.
+-   `m`: number of imputations
+
+`data(implist)`
+
+```{r, echo = FALSE}
+library(GPAbin)
+data(implist)
+library(DT)
+datatable(implist[[1]], rownames = FALSE, 
+          options = list(pageLength = 5))
+```
+
+### Dimension Reduction
+
+```{r}
+data(implist)
+missbp <- missmi(implist) |> DRT()
+```
+
+-   `implist`: an object of multiple imputations to use for illustration of the algorithm.
+-   `method`: in the current version only `MCA` is available.
+
+:::::: {layout-ncol="3"}
+::: column
+![](images/Fig2_left-01-01.jpg)
+:::
+
+::: column
+![](images/Fig2_mid-01.jpg)
+:::
+
+::: column
+![](images/Fig2_right-01.jpg)
+:::
+::::::
+
+### GPA methodology
+
+::::: columns
+::: column
+-   Image 1: ${\bf{A}}$ is the target visualisation
+-   Image 2: ${\bf{B}}$ is the testee visualisation, figures are already centred (translation not required)
+-   Image 3: The coordinates of ${\bf{B}}$ are reflected
+-   Image 4: The coordinates of ${\bf{B}}$ are rotated and scaled
+
+```         
+Borg, I. & Groenen, P. 2005. Modern Multidimensional Scaling. 2nd ed. United States of America: Springer. (Page 433)
+```
+:::
+
+::: column
+![](images/Procrustes_img.jpg){.large-image}
+:::
+:::::
+
+::::::::::::::::::: 
+
+## Methodology step-by-step {.hide-logo}
+
+::::::::::::::::::: panel-tabset
+
+### GPA illustration
+
+```{r, eval=FALSE}
+missbp <- missmi(implist) |> DRT() |> GPAbin()
+```
+
+:::::: {layout-ncol="3"}
+::: column
+![](images/Fig3_left-01.jpg)
+:::
+
+::: column
+![](images/Fig3_mid-01.jpg)
+:::
+
+::: column
+![](images/Fig3_right-01.jpg)
+:::
+::::::
+
+### GPAbin
+
+```{r}
+missbp <- missmi(implist) |> DRT() |> GPAbin()
+```
+
+-   `G.target`: the default is `NULL` to utilise the group average of the `m` imputations.
+
+:::::: {layout-ncol="3"}
+::: column
+![](images/Fig4_left-01.jpg)
+:::
+
+::: column
+![](images/Fig4_mid-01.jpg)
+:::
+
+::: column
+![](images/Fig4_right-01.jpg)
+:::
+::::::
+
+### Biplot visualisation
+
+```{r}
+missbp <- missmi(implist)|> DRT() |> GPAbin() |> biplFig()
+```
+
+-   `Z.col`, `CLP.col`: Colour of sample coordinates and category level points, respectively.
+-   `Z.pch`, `CLP.pch`: Plotting character of sample coordinates and category level points, respectively.
+-   `Z.cex`, `CLP.cex`: Size of plotting character for sample points and category level points, respectively.
+
+![](images/Fig5-01.jpg){fig-align="center" width="30%"}
+
+### Evaluation
+
+:::::: panel-tabset
+
+
+#### Measures
+
+-   Procrustes Statistic (PS): between 0 (*good*) and 1 (*bad*)
+-   Similarity Percentage (SP): between 0 (*bad*) and 1 (*good*)
+-   Response Pattern Recovery (RPR): between 0 (*bad*) and 1 (*good*)
+-   Absolute Mean Bias (AMB): low (*good*) compared to other AMB values
+-   Root Mean Squared Bias (RMSB): low (*good*) compared to other RMSB values
+
+#### Extraction
+
+`compdat`: Complete data matrix representing the input data of `missmi()`. This only applies to simulated data.
+
+```{r, echo = TRUE, eval = TRUE}
+data(compdat)
+missbp <- missmi(implist) |> DRT() |> GPAbin() |> evalMeas(compdat=compdat)
+missbp$eval
+```
+
+
+#### Visualisation
+
+
+::: {layout="[40, 20,40]"}
+::: column
+![](images/Fig1-01.jpg)
+:::
+
+::: column
+:::
+
+::: column
+![](images/Fig5-01.jpg)
+:::
+:::
+
+
+::::::
+
+:::::::::::::::::::
+
+# Promises for next time
+
+-  Addition of PCA GPAbin biplots to **GPAbin** package.
+-  `ggplot2` additions to package.
+-  Understand the variation / uncertainty in the visualisations.
+    - Unsupervised multivariate data tours.
+    
+## Some general tips
+
+:::: box
+::: font-large
+-   **CRUCIAL**: GitHub and Git for version control, project management and collaboration.
+
+    -   Improves work flow and the process of maintaining individual scripts.
+
+    -   Promotes open-source software.
+
+    -   Creates visibility.
+
+    -   Valuable to receive feedback from users (experts, non-technical users, students)
+
+-   [Happy Git and GitHub for the useR](https://happygitwithr.com/): Jenny Bryan and fellow contributors.
+
+-   [R Packages](https://r-pkgs.org/): Hadley Wickham and Jennifer Bryan
+
+-   [R Forwards](https://forwards.github.io/): Partners with community groups to advance inclusive and open-source software and technologies.
+
+-   [R Forwards package development](https://forwards.github.io/package-dev/): resources of workshops
+:::
+::::
+
+
+## Acknowledgements
+
+::: font-large
+We acknowledge the support and contributions of:
+
+-   **Dianne Cook** - Monash University
+
+    -   **NGA(MaSS)** - funding for this collaboration and visit
+
+-   [Emi Tanaka](https://github.com/emitanaka/talks/tree/master/Toronto2022) - slide inspiration
+
+-   [Ursula Laa](https://github.com/uschiLaa/dssv25) - slide inspiration
+:::
