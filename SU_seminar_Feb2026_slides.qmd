@@ -1,7 +1,7 @@
 ---
 title: "GPAbin: an R package for unified visualisations of imputed data sets"
 subtitle: "Johané Nienkemper-Swanepoel"
-author: "<br>Centre for Multi-Dimensional Data Visualisation (MuViSU).<br>  Department of Statistics and Actuarial Science, Stellenbosch University.<br>National Institute for Theoretical and Computational Sciences<br><br><br>**SU seminar series: 13 February 2026**"
+author: "<br>Centre for Multi-Dimensional Data Visualisation (MuViSU).<br>  Department of Statistics and Actuarial Science, Stellenbosch University.<br>National Institute for Theoretical and Computational Sciences.<br><br><br>**SU seminar series: 13 February 2026**"
 format: 
   revealjs:
     #incremental: true
@@ -98,7 +98,68 @@ Nienkemper-Swanepoel J (2025). *GPAbin: Unifying Multiple Biplot Visualisations 
 [**Link to 2023 article**](https://www.tandfonline.com/doi/full/10.1080/03610918.2021.1914089); [**Link to 2025 article**](https://rdcu.be/eyfR2)
 :::
 
-## Pipeline of functions
+# Required background
+
+-   Missing data
+-   Multiple imputation
+-   Biplot visualisation
+
+# Missing data
+
+Missing data mechanisms (**MDMs**):
+
+-   Missing Completely At Random (**MCAR**): Missing values are independent of observed of missing observations.
+
+-   Missing At Random (**MAR**): Missing values depend on observed and not on missing observations.
+
+-   Missing Not At Random (**MNAR**): Missing values depend on both observed and missing observations.
+
+*Focus placed on **MAR** scenarios - assumed to be the standard occurrence in practice.*
+
+# Multiple imputation (MI)
+
+-   Each missing value is replaced with **multiple** plausible values.
+-   Result in multiple completed data sets for standard complete-case analysis.
+-   Estimates are combined using Rubin's rules (Rubin 1987).
+-   Realistic representation of variation due to *distribution* of multiple responses per missing value.
+
+# MI strategies
+
+Two general approaches to impute missing values in multiple variables:
+
+-   **Joint modelling (JM):** The same imputation model is used for all variables.
+
+    -   Multiple imputation with multiple correspondence analysis (**MIMCA**)
+
+    -   Multilevel joint modelling multiple imputation (**jomo**)
+
+    -   Dirichlet process mixture of products of multinomial distribution model (**DPMPM**)
+
+-   **Fully conditional specification (FCS)** / sequential regression / chained equations Imputation models are specified per variable that is conditioned on the other variables.
+
+    -   Multivariate imputation by chained equations (**mice**).
+
+# Biplot visualisation
+
+-   Multivariate categorical data visualisation.
+-   Representation of two modes of data (samples and variables) in a single display.
+-   Multiple Correspondence Analysis (MCA) biplots.
+
+If $\mathbf{X}$ is categorical with $n$ rows (samples) and $p$ columns (variables) with a total of $q$ category levels:
+
+$$\mathbf{R}^{-\frac{1}{2}}\mathbf{G}\mathbf{C}^{-\frac{1}{2}} = \mathbf{U}\mathbf{ \Sigma}\mathbf{V}^\prime$$
+
+-   $\mathbf{G}\Rightarrow$ indicator matrix of $\mathbf{X}$ with $n$ samples and $q$ columns.
+
+-   $\mathbf{R}^{-\frac{1}{2}}$,$\mathbf{C}^{-\frac{1}{2}}\Rightarrow$ diagonal matrix of row and column weights of $\mathbf{G}$.
+
+Generally, plot the first two columns of:
+
+-   $\mathbf{U\Sigma}$ (principal coordinates) for the sample coordinates and
+
+-   the first two columns of $\mathbf{V}$ (standard coordinates) for the category level point coordinates.
+
+# Pipeline of functions: `GPAbin`
 
 -   `missmi`: This function produces a list of elements to be used when producing a GPAbin biplot.
 
@@ -114,7 +175,7 @@ Nienkemper-Swanepoel J (2025). *GPAbin: Unifying Multiple Biplot Visualisations 
 
 ## Methodology step-by-step {.hide-logo}
 
-::::::::::::::::::: panel-tabset
+:::::::::: panel-tabset
 ### Data
 
 `data(missdat)`
@@ -130,7 +191,7 @@ datatable(missdat, rownames = FALSE,
 ### Imputation
 
 ```{r}
-missbp <- missmi(missdat) |> impute(imp.method="DPMPM", m=5)
+missbp <- missmi(missdat) |> impute(imp.method = "DPMPM", m = 5)
 ```
 
 -   `imp.method`: choose between `c("MIMCA", "jomo", "DPMPM", "mice")`.
@@ -188,13 +249,11 @@ Borg, I. & Groenen, P. 2005. Modern Multidimensional Scaling. 2nd ed. United Sta
 ![](images/Procrustes_img.jpg){.large-image}
 :::
 :::::
-
-::::::::::::::::::: 
+::::::::::
 
 ## Methodology step-by-step {.hide-logo}
 
-::::::::::::::::::: panel-tabset
-
+:::::::::::::::: panel-tabset
 ### GPA illustration
 
 ```{r, eval=FALSE}
@@ -215,13 +274,17 @@ missbp <- missmi(implist) |> DRT() |> GPAbin()
 :::
 ::::::
 
+-   Solid green triangles: **testee** (complete**d**) category level points.
+
+-   Solid red squares: **target** (centroid configuration) category level points.
+
 ### GPAbin
 
 ```{r}
 missbp <- missmi(implist) |> DRT() |> GPAbin()
 ```
 
--   `G.target`: the default is `NULL` to utilise the group average of the `m` imputations.
+-   `G.target`: the default is `NULL` to utilise the centroid coordinates of the `m` imputations.
 
 :::::: {layout-ncol="3"}
 ::: column
@@ -240,7 +303,7 @@ missbp <- missmi(implist) |> DRT() |> GPAbin()
 ### Biplot visualisation
 
 ```{r}
-missbp <- missmi(implist)|> DRT() |> GPAbin() |> biplFig()
+missbp <- missmi(implist) |> DRT() |> GPAbin() |> biplFig()
 ```
 
 -   `Z.col`, `CLP.col`: Colour of sample coordinates and category level points, respectively.
@@ -251,16 +314,26 @@ missbp <- missmi(implist)|> DRT() |> GPAbin() |> biplFig()
 
 ### Evaluation
 
-:::::: panel-tabset
-
-
+::::::: panel-tabset
 #### Measures
 
--   Procrustes Statistic (PS): between 0 (*good*) and 1 (*bad*)
--   Similarity Percentage (SP): between 0 (*bad*) and 1 (*good*)
--   Response Pattern Recovery (RPR): between 0 (*bad*) and 1 (*good*)
--   Absolute Mean Bias (AMB): low (*good*) compared to other AMB values
--   Root Mean Squared Bias (RMSB): low (*good*) compared to other RMSB values
+Orthogonal Procrustes Analysis of complete MCA biplot (target) vs. GPAbin biplot (testee):
+
+-   Procrustes Statistic (**PS**): between 0 (*good*) and 1 (*bad*).
+
+-   Absolute Mean Bias (**AMB**): low (*good*) compared to other AMB values.
+
+-   Root Mean Squared Bias (**RMSB**): low (*good*) compared to other RMSB values.
+
+Evaluation measures based on response profiles:
+
+-   Similarity Percentage (**SP**): between 0 (*bad*) and 1 (*good*). Coordinates of category levels in closest proximity to sample coordinates per variable.
+
+-   Response Pattern Recovery (**RPR**): between 0 (*bad*) and 1 (*good*). The number of recovered response profiles predicted from the GPAbin biplot compared to the true response profiles.
+
+#### Measures illustration
+
+![](images/patterns.jpg){fig-align="center" width="40%"}
 
 #### Extraction
 
@@ -268,39 +341,34 @@ missbp <- missmi(implist)|> DRT() |> GPAbin() |> biplFig()
 
 ```{r, echo = TRUE, eval = TRUE}
 data(compdat)
-missbp <- missmi(implist) |> DRT() |> GPAbin() |> evalMeas(compdat=compdat)
+missbp <- missmi(implist) |> DRT() |> GPAbin() |> evalMeas(compdat = compdat)
 missbp$eval
 ```
 
-
 #### Visualisation
 
-
-::: {layout="[40, 20,40]"}
+:::::: {layout="[40, 20,40]"}
 ::: column
-![](images/Fig1-01.jpg)
-:::
-
-::: column
+![MCA complete biplot](images/Fig1-01.jpg)
 :::
 
 ::: column
-![](images/Fig5-01.jpg)
-:::
 :::
 
-
+::: column
+![GPAbin biplot](images/Fig5-01.jpg)
+:::
 ::::::
-
-:::::::::::::::::::
+:::::::
+::::::::::::::::
 
 # Promises for next time
 
--  Addition of PCA GPAbin biplots to **GPAbin** package.
--  `ggplot2` additions to package.
--  Understand the variation / uncertainty in the visualisations.
-    - Unsupervised multivariate data tours.
-    
+-   Addition of PCA GPAbin biplots to **GPAbin** package.
+-   `ggplot2` additions to package.
+-   Understand the variation / uncertainty in the visualisations.
+    -   Unsupervised multivariate data tours.
+
 ## Some general tips
 
 :::: box
@@ -317,19 +385,22 @@ missbp$eval
 
 -   [Happy Git and GitHub for the useR](https://happygitwithr.com/): Jenny Bryan and fellow contributors.
 
--   [R Packages](https://r-pkgs.org/): Hadley Wickham and Jennifer Bryan
+-   [R Packages](https://r-pkgs.org/): Hadley Wickham and Jennifer Bryan.
 
 -   [R Forwards](https://forwards.github.io/): Partners with community groups to advance inclusive and open-source software and technologies.
 
--   [R Forwards package development](https://forwards.github.io/package-dev/): resources of workshops
+-   [R Forwards package development](https://forwards.github.io/package-dev/): resources of workshops.
 :::
 ::::
-
 
 ## Acknowledgements
 
 ::: font-large
-We acknowledge the support and contributions of:
+I acknowledge the support and contributions of:
+
+-   **Prof. Niël le Roux** and **Prof. Sugnet Lubbe**:
+
+    ![](img_personal/supervisors.jpg){fig-align="center" width="60%"}
 
 -   **Dianne Cook** - Monash University
 
