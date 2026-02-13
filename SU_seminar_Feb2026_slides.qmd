@@ -74,13 +74,29 @@ library(biplotEZ) ; library(gganimate)
 ![](img_personal/Marmite.jpg)
 :::
 
-## Looking back
+## Looking back 2016
+
+![](images/2016.png){fig-align="center"}
+
+## Looking back 2016: exploring ideas
+
+![](images/2016_conclude.png){fig-align="center"}
+
+## Looking back 2020
 
 ![](images/2020.png){fig-align="center"}
 
 ## Looking back: making promises
 
 ![](images/2020_conclude_annot.png){fig-align="center"}
+
+## Back to today
+
+![](images/2026.png){fig-align="center"}
+
+# 
+
+![](images/GPAbin_logo.png){fig-align="center"}
 
 ## <img src="images/GPAbin_logo.png" height="120px" style="vertical-align:middle;"/>
 
@@ -108,9 +124,9 @@ Nienkemper-Swanepoel J (2025). *GPAbin: Unifying Multiple Biplot Visualisations 
 
 Missing data mechanisms (**MDMs**):
 
--   Missing Completely At Random (**MCAR**): Missing values are independent of observed of missing observations.
+-   Missing Completely At Random (**MCAR**): Missing values are independent of observed and missing observations.
 
--   Missing At Random (**MAR**): Missing values depend on observed and not on missing observations.
+-   Missing At Random (**MAR**): Missing values depend on observed values, but not on missing observations.
 
 -   Missing Not At Random (**MNAR**): Missing values depend on both observed and missing observations.
 
@@ -135,7 +151,7 @@ Two general approaches to impute missing values in multiple variables:
 
     -   Dirichlet process mixture of products of multinomial distribution model (**DPMPM**)
 
--   **Fully conditional specification (FCS)** / sequential regression / chained equations Imputation models are specified per variable that is conditioned on the other variables.
+-   **Fully conditional specification (FCS)** / sequential regression / chained equations: Imputation models are specified per variable that is conditioned on the other variables.
 
     -   Multivariate imputation by chained equations (**mice**).
 
@@ -349,25 +365,18 @@ missbp$eval
 
 :::::: {layout="[40, 20,40]"}
 ::: column
-![MCA complete biplot](images/Fig1-01.jpg)
+![MCA complete biplot](images/Fig1-01.jpg){width="85%"}
 :::
 
 ::: column
 :::
 
 ::: column
-![GPAbin biplot](images/Fig5-01.jpg)
+![GPAbin biplot](images/Fig5-01.jpg){width="85%"}
 :::
 ::::::
 :::::::
 ::::::::::::::::
-
-# Promises for next time
-
--   Addition of PCA GPAbin biplots to **GPAbin** package.
--   `ggplot2` additions to package.
--   Understand the variation / uncertainty in the visualisations.
-    -   Unsupervised multivariate data tours.
 
 ## Some general tips
 
@@ -393,6 +402,15 @@ missbp$eval
 :::
 ::::
 
+
+# Promises for next time
+
+-   Addition of PCA GPAbin biplots to **GPAbin** package.
+-   `ggplot2` additions to package.
+-   Understand the variation / uncertainty in the visualisations.
+    -   Unsupervised multivariate data tours.
+-   ...
+
 ## Acknowledgements
 
 ::: font-large
@@ -404,7 +422,7 @@ I acknowledge the support and contributions of:
 
 -   **Dianne Cook** - Monash University
 
-    -   **NGA(MaSS)** - funding for this collaboration and visit
+    -   **NGA(MaSS)** - funding for research visit May 2025
 
 -   [Emi Tanaka](https://github.com/emitanaka/talks/tree/master/Toronto2022) - slide inspiration
 
